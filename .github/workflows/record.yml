@@ -26,7 +26,7 @@ jobs:
           Set-ItemProperty $k FontWeight 400
           Set-ItemProperty $k WindowSize 0x002c0078
           Set-ItemProperty $k ScreenBufferSize 0x0bb80078
-          where.exe flutter 2>$null; $true
+          where.exe flutter 2>$null; exit 0
       - name: Tools
         shell: pwsh
         run: |
