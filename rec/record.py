@@ -85,6 +85,10 @@ def clip_extract():
 
 def clip_settings_path():
     """Win+Pause -> About -> Advanced system settings -> Environment Variables -> edit Path."""
+    # pre-open System Properties off camera to clear the one-time paging-file warning
+    pp = subprocess.Popen(["SystemPropertiesAdvanced.exe"]); time.sleep(4)
+    for _ in range(3): keyboard.send_keys("{ENTER}"); time.sleep(1.5)
+    subprocess.run(["taskkill", "/F", "/IM", "SystemPropertiesAdvanced.exe"], capture_output=True); time.sleep(1)
     minimize_all(); r = Rec("env_vars")
     keyboard.send_keys("{VK_LWIN down}{VK_PAUSE}{VK_LWIN up}"); time.sleep(4)
     try:
@@ -98,6 +102,9 @@ def clip_settings_path():
         r_ = sp.child_window(title_re=".*nvironment Variables.*", class_name="Button").rectangle(); mouse.click(coords=((r_.left + r_.right) // 2, (r_.top + r_.bottom) // 2))
     except Exception as e:
         log("env button fallback", e); keyboard.send_keys("%n")
+        time.sleep(2.5)
+        if not [w for w in Desktop(backend="win32").windows() if w.window_text() == "Environment Variables"]:
+            keyboard.send_keys("{ENTER}"); time.sleep(1.5); keyboard.send_keys("%n")
     time.sleep(2.5)
     time.sleep(2.5)
     # keyboard only: Path is the selected row under User variables
