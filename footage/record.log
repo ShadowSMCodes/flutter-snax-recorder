@@ -1,0 +1,29 @@
+screen (1920, 1080)
+== extract
+tar 47 0 
+warm ['flutter', '--version'] 1 Flutter 3.50.2 â€¢ channel stable â€¢ https://github.com/flutter/flutter.git
+Framework â€¢ revision 7ba05ddf9b (5 days ago) â€¢ 2026-12-04 15:16:04 -0800
+Engine â€¢ hash 30b324ad2b91dcbebcffcb12b29235730e06170e (revision 243fd89367) (7 days ago) â€¢ 2026-12-02 22:13:26.000Z
+Tools â€¢ Dart 3.14.2 â€¢ DevTools 2.61.0
+ 
+warm ['flutter', 'config', '--no-analytics'] 1 Analytics reporting disabled.
+
+You may need to restart any open editors for them to read new settings.
+ 
+warm ['flutter', 'precache', '--windows'] 36  
+warm ['flutter', 'doctor'] 15 Doctor summary (to see all details, run flutter doctor -v):
+[âˆš] Flutter (Channel stable, 3.50.2, on Microsoft Windows [Version 10.0.26100.33828], locale en-US)
+[âˆš] Windows Version (Windows 11 or higher, 24H2, 2009)
+[!] Android toolchain - develop for Android devices (Android SDK version 37.0.0)
+    ! Some Android licenses not accepted. To resolve this, run: flutter doctor --android-licenses
+[âˆš] Chrome - develop for the web
+[âˆš] Visual Studio - develop Windows apps (Visual Studio Enterprise 2026 18.12.1)
+[âˆš] Connected device (2 available)
+[âˆš] Network resources
+
+! Doctor found issues in 1 category.
+ 
+done extract 133
+== env_vars
+env button fallback {'title_re': '.*nvironment Variables.*', 'class_name': 'Button', 'top_level_only': False, 'parent': <win32_element_info.HwndElementInfo - 'System Properties', #32770, 131620>, 'backend': 'win32'}
+done env_vars 59
