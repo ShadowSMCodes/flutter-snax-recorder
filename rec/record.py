@@ -92,8 +92,13 @@ def clip_settings_path():
         link = st.child_window(title_re="Advanced system settings", found_index=0); link.click_input(); time.sleep(3)
     except Exception as e:
         log("settings route failed", e); subprocess.Popen(["SystemPropertiesAdvanced.exe"]); time.sleep(3)
-    sp = Desktop(backend="uia").window(title="System Properties"); sp.wait("visible", 15); sp.set_focus(); time.sleep(1.2)
-    sp.child_window(title_re=".*nvironment Variables.*", control_type="Button").click_input(); time.sleep(2.5)
+    time.sleep(2.0)
+    try:
+        sp = Desktop(backend="win32").window(title="System Properties"); sp.wait("visible", 15); sp.set_focus(); time.sleep(1.2)
+        r_ = sp.child_window(title_re=".*nvironment Variables.*", class_name="Button").rectangle(); mouse.click(coords=((r_.left + r_.right) // 2, (r_.top + r_.bottom) // 2))
+    except Exception as e:
+        log("env button fallback", e); keyboard.send_keys("%n")
+    time.sleep(2.5)
     time.sleep(2.5)
     # keyboard only: Path is the selected row under User variables
     keyboard.send_keys("%e"); time.sleep(2.5)            # Edit...
