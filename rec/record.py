@@ -72,12 +72,12 @@ def clip_extract():
     p, w = open_ps(with_flutter=False); r = Rec("extract")
     leaf = os.path.basename(ZIP)
     typ(w, f'Expand-Archive -Path "$env:USERPROFILE\\Downloads\\{leaf}" -DestinationPath "$env:USERPROFILE\\develop"', pause=0.03)
-    t0 = time.time()
-    while not os.path.exists(os.path.join(FBIN, "flutter.bat")) and time.time() - t0 < 900: time.sleep(5)
-    time.sleep(30)  # let Expand-Archive finish the remaining files
-    log("extract took", round(time.time() - t0))
+    time.sleep(12); r.stop(); close_ps(p)
+    # Expand-Archive is very slow on the runner: finish the job with tar (the docs' Command Prompt option), off camera
+    import shutil; shutil.rmtree(os.path.join(DEV, "flutter"), ignore_errors=True)
+    t0 = time.time(); res = subprocess.run(["tar", "-xf", ZIP, "-C", DEV], capture_output=True, text=True); log("tar", round(time.time() - t0), res.returncode, res.stderr[-500:])
+    p, w = open_ps(with_flutter=False); r = Rec("extract_done")
     typ(w, "ls $env:USERPROFILE\\develop\\flutter\\bin"); time.sleep(4); r.stop(); close_ps(p)
-    # warm up flutter off camera
     env = base_env(True)
     for cmd in (["flutter", "--version"], ["flutter", "config", "--no-analytics"], ["flutter", "precache", "--windows"], ["flutter", "doctor"]):
         t = time.time(); res = subprocess.run(["cmd", "/c"] + cmd, env=env, capture_output=True, text=True, timeout=1200)
@@ -93,7 +93,7 @@ def clip_settings_path():
     except Exception as e:
         log("settings route failed", e); subprocess.Popen(["SystemPropertiesAdvanced.exe"]); time.sleep(3)
     sp = Desktop(backend="uia").window(title="System Properties"); sp.wait("visible", 15); sp.set_focus(); time.sleep(1.2)
-    sp.child_window(title="Environment Variables...", control_type="Button").click_input(); time.sleep(2.5)
+    sp.child_window(title_re=".*nvironment Variables.*", control_type="Button").click_input(); time.sleep(2.5)
     ev = Desktop(backend="uia").window(title="Environment Variables"); ev.wait("visible", 15)
     items = [i for i in ev.descendants(control_type="ListItem") if i.window_text() == "Path"]
     log("Path items", len(items))

@@ -6,6 +6,8 @@ on:
         description: "Comma-separated clip names (blank = all)"
         required: false
         default: ""
+permissions:
+  contents: write
 jobs:
   record:
     runs-on: windows-2025
@@ -44,6 +46,21 @@ jobs:
       - name: Record
         shell: pwsh
         run: python rec\record.py "${{ github.event.inputs.clips }}"
+      - name: Push footage to a branch
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force footage | Out-Null
+          Get-ChildItem out -Filter *.mkv | ForEach-Object { & $env:FFMPEG -y -loglevel error -i $_.FullName -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p ("footage\" + $_.BaseName + ".mp4") }
+          Copy-Item out\*.png footage\ -ErrorAction SilentlyContinue
+          Copy-Item out\*.log footage\ -ErrorAction SilentlyContinue
+          Get-ChildItem footage | Format-Table Name, Length
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan "footage-${{ github.run_id }}"
+          git rm -rf --cached . | Out-Null
+          git add footage
+          git commit -m "Footage from run ${{ github.run_id }}"
+          git push origin "footage-${{ github.run_id }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
