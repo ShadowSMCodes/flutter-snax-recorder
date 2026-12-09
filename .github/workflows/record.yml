@@ -1,0 +1,55 @@
+name: record-windows
+on:
+  workflow_dispatch:
+    inputs:
+      clips:
+        description: "Comma-separated clip names (blank = all)"
+        required: false
+        default: ""
+jobs:
+  record:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Screen setup
+        shell: pwsh
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop } catch { Write-Host "Set-DisplayResolution failed: $_" }
+          Add-Type -AssemblyName System.Windows.Forms
+          [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          # Big readable console font for powershell.exe windows
+          $k = 'HKCU:\Console\%SystemRoot%_System32_WindowsPowerShell_v1.0_powershell.exe'
+          New-Item -Path $k -Force | Out-Null
+          Set-ItemProperty $k FaceName 'Consolas'
+          Set-ItemProperty $k FontSize 0x00200000
+          Set-ItemProperty $k FontWeight 400
+          Set-ItemProperty $k WindowSize 0x002c0078
+          Set-ItemProperty $k ScreenBufferSize 0x0bb80078
+          where.exe flutter 2>$null; $true
+      - name: Tools
+        shell: pwsh
+        run: |
+          pip install pywinauto pillow
+          Invoke-WebRequest https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip -OutFile $env:TEMP\ff.zip
+          Expand-Archive $env:TEMP\ff.zip -DestinationPath C:\ff
+          $ff = (Get-ChildItem C:\ff -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName
+          "FFMPEG=$ff" | Out-File -Append $env:GITHUB_ENV
+          $j = Invoke-RestMethod https://storage.googleapis.com/flutter_infra_release/releases/releases_windows.json
+          $h = $j.current_release.stable; $r = $j.releases | Where-Object { $_.hash -eq $h } | Select-Object -First 1
+          Write-Host "Flutter $($r.version)"
+          New-Item -ItemType Directory -Force "$env:USERPROFILE\Downloads" | Out-Null
+          Invoke-WebRequest "$($j.base_url)/$($r.archive)" -OutFile "$env:USERPROFILE\Downloads\$(Split-Path $r.archive -Leaf)"
+          "FLUTTER_ZIP=$env:USERPROFILE\Downloads\$(Split-Path $r.archive -Leaf)" | Out-File -Append $env:GITHUB_ENV
+      - name: Record
+        shell: pwsh
+        run: python rec\record.py "${{ github.event.inputs.clips }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clips
+          path: |
+            out/*.mkv
+            out/*.png
+            out/*.log
+          retention-days: 7
