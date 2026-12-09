@@ -1,0 +1,63 @@
+screen (1920, 1080)
+== extract
+tar 53 0 
+warm ['flutter', '--version'] 1 Flutter 3.50.2 â€¢ channel stable â€¢ https://github.com/flutter/flutter.git
+Framework â€¢ revision 7ba05ddf9b (5 days ago) â€¢ 2026-12-04 15:16:04 -0800
+Engine â€¢ hash 30b324ad2b91dcbebcffcb12b29235730e06170e (revision 243fd89367) (7 days ago) â€¢ 2026-12-02 22:13:26.000Z
+Tools â€¢ Dart 3.14.2 â€¢ DevTools 2.61.0
+ 
+warm ['flutter', 'config', '--no-analytics'] 1 Analytics reporting disabled.
+
+You may need to restart any open editors for them to read new settings.
+ 
+warm ['flutter', 'precache', '--windows'] 52  
+warm ['flutter', 'doctor'] 20 Doctor summary (to see all details, run flutter doctor -v):
+[âˆš] Flutter (Channel stable, 3.50.2, on Microsoft Windows [Version 10.0.26100.33828], locale en-US)
+[âˆš] Windows Version (Windows 11 or higher, 24H2, 2009)
+[!] Android toolchain - develop for Android devices (Android SDK version 37.0.0)
+    ! Some Android licenses not accepted. To resolve this, run: flutter doctor --android-licenses
+[âˆš] Chrome - develop for the web
+[âˆš] Visual Studio - develop Windows apps (Visual Studio Enterprise 2026 18.12.1)
+[âˆš] Connected device (2 available)
+[âˆš] Network resources
+
+! Doctor found issues in 1 category.
+ 
+done extract 160
+== env_vars
+Traceback (most recent call last):
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\pywinauto\application.py", line 250, in __resolve_control
+    ctrl = wait_until_passes(
+           ^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\pywinauto\timings.py", line 458, in wait_until_passes
+    raise err
+pywinauto.timings.TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\a\flutter-snax-recorder\flutter-snax-recorder\rec\record.py", line 211, in <module>
+    try: fn()
+         ^^^^
+  File "D:\a\flutter-snax-recorder\flutter-snax-recorder\rec\record.py", line 96, in clip_settings_path
+    sp.child_window(title_re=".*nvironment Variables.*", control_type="Button").click_input(); time.sleep(2.5)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\pywinauto\application.py", line 379, in __getattribute__
+    ctrls = self.__resolve_control(self.criteria)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\pywinauto\application.py", line 261, in __resolve_control
+    raise e.original_exception
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\pywinauto\timings.py", line 436, in wait_until_passes
+    func_val = func(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\pywinauto\application.py", line 222, in __get_ctrl
+    ctrl = self.backend.generic_wrapper_class(findwindows.find_element(**ctrl_criteria))
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\pywinauto\findwindows.py", line 87, in find_element
+    raise ElementNotFoundError(kwargs)
+pywinauto.findwindows.ElementNotFoundError: {'title_re': '.*nvironment Variables.*', 'control_type': 'Button', 'top_level_only': False, 'parent': <uia_element_info.UIAElementInfo - 'System Properties', #32770, 131158>, 'backend': 'uia'}
+
+done env_vars 20
+== vs_installer
+vs path C:\Program Files\Microsoft Visual Studio\18\Enterprise
+done vs_installer 60
