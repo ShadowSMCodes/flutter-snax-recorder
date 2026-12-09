@@ -94,28 +94,16 @@ def clip_settings_path():
         log("settings route failed", e); subprocess.Popen(["SystemPropertiesAdvanced.exe"]); time.sleep(3)
     sp = Desktop(backend="uia").window(title="System Properties"); sp.wait("visible", 15); sp.set_focus(); time.sleep(1.2)
     sp.child_window(title_re=".*nvironment Variables.*", control_type="Button").click_input(); time.sleep(2.5)
-    ev = Desktop(backend="uia").window(title="Environment Variables"); ev.wait("visible", 15)
-    items = [i for i in ev.descendants(control_type="ListItem") if i.window_text() == "Path"]
-    log("Path items", len(items))
-    if items:
-        items[0].double_click_input(); time.sleep(2.5)
-        ed = Desktop(backend="uia").window(title="Edit environment variable"); ed.wait("visible", 15)
-        ed.child_window(title="New", control_type="Button").click_input(); time.sleep(1)
-        keyboard.send_keys(esc("%USERPROFILE%\\develop\\flutter\\bin"), with_spaces=True, pause=0.06); time.sleep(0.6); keyboard.send_keys("{ENTER}"); time.sleep(1)
-        mu = ed.child_window(title="Move Up", control_type="Button")
-        for _ in range(12):
-            try:
-                if not mu.is_enabled(): break
-                mu.click_input(); time.sleep(0.45)
-            except Exception: break
-        time.sleep(1.2); ed.child_window(title="OK", control_type="Button").click_input(); time.sleep(1.5)
-    else:
-        ev.child_window(title="New...", control_type="Button", found_index=0).click_input(); time.sleep(2)
-        keyboard.send_keys("Path{TAB}" + esc("%USERPROFILE%\\develop\\flutter\\bin"), with_spaces=True, pause=0.06); time.sleep(1)
-        keyboard.send_keys("{ENTER}"); time.sleep(1.5)
-    ev.child_window(title="OK", control_type="Button").click_input(); time.sleep(1.2)
-    try: sp.child_window(title="OK", control_type="Button").click_input()
-    except Exception as e: log("sp ok", e)
+    time.sleep(2.5)
+    # keyboard only: Path is the selected row under User variables
+    keyboard.send_keys("%e"); time.sleep(2.5)            # Edit...
+    keyboard.send_keys("%n"); time.sleep(1.0)            # New
+    keyboard.send_keys(esc("%USERPROFILE%\\develop\\flutter\\bin"), with_spaces=True, pause=0.06); time.sleep(0.6)
+    keyboard.send_keys("{ENTER}"); time.sleep(1.2)
+    for _ in range(8): keyboard.send_keys("%u"); time.sleep(0.45)   # Move Up
+    time.sleep(1.5); keyboard.send_keys("{ENTER}"); time.sleep(1.5)  # OK (edit)
+    keyboard.send_keys("{ENTER}"); time.sleep(1.5)                  # OK (env vars)
+    keyboard.send_keys("{ENTER}"); time.sleep(1.0)                  # OK (system properties)
     time.sleep(2); r.stop()
     for t in ("Settings",):
         try: Desktop(backend="uia").window(title_re=f".*{t}.*").close()
@@ -205,7 +193,7 @@ def clip_vs_installer():
     subprocess.Popen([setup, "modify", "--installPath", ip]); time.sleep(40)
     try:
         win = Desktop(backend="uia").window(title_re=".*Visual Studio.*"); win.maximize(); time.sleep(3)
-        el = win.child_window(title_re=".*Desktop development with C\\+\\+.*", found_index=0); el.click_input(); time.sleep(4)
+        el = win.child_window(title_re=".*Desktop development with C\\+\\+.*", found_index=0); el.click_input(); time.sleep(3); el.click_input(); time.sleep(4)
     except Exception as e: log("vs ui", e)
     time.sleep(4); r.stop()
     subprocess.run(["taskkill", "/F", "/IM", "setup.exe"], capture_output=True); subprocess.run(["taskkill", "/F", "/IM", "vs_installershell.exe"], capture_output=True)
